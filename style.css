@@ -232,6 +232,7 @@ body::after{
 .field input:focus{border-color:rgba(94,234,212,.5);background:rgba(255,255,255,.05);box-shadow:0 0 0 3px rgba(94,234,212,.1)}
 .field input.invalid{border-color:rgba(248,113,113,.65);box-shadow:0 0 0 3px rgba(248,113,113,.12)}
 .field input:-webkit-autofill{-webkit-text-fill-color:var(--text);-webkit-box-shadow:0 0 0 40px #14161b inset;caret-color:var(--text)}
+.field input:disabled{opacity:.45;cursor:not-allowed}
 
 .form-err{margin:2px 0 10px;font-size:12.5px;font-weight:600;color:#fca5a5;line-height:1.45}
 .form-actions{display:flex;gap:8px;margin-top:2px}
@@ -255,7 +256,32 @@ body::after{
 .btn.solid-danger{background:#e5484d;color:#fff;border-color:transparent;font-weight:700}
 .btn.solid-danger:hover{background:#f05257}
 
+.btn:disabled{opacity:.42;cursor:default}
+.btn:disabled:hover{background:rgba(255,255,255,.045);border-color:var(--line)}
+.btn.primary:disabled:hover{background:var(--accent)}
+.btn-block{width:100%;margin-top:2px}
+
 .btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* remote sync (Google Sheet) */
+.sync-status{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 14px}
+.sync-badge{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);
+  font:600 11px/1 var(--mono);letter-spacing:.04em;color:var(--dim);white-space:nowrap;
+}
+.sync-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint);flex:none}
+.sync-badge.is-on{color:var(--accent);border-color:rgba(94,234,212,.35);background:rgba(94,234,212,.07)}
+.sync-badge.is-on::before{background:var(--accent);box-shadow:0 0 8px rgba(94,234,212,.85)}
+.sync-badge.is-wait{color:#fcd34d;border-color:rgba(252,211,77,.3);background:rgba(252,211,77,.06)}
+.sync-badge.is-wait::before{background:#fcd34d}
+.sync-badge.is-fail{color:#fca5a5;border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.06)}
+.sync-badge.is-fail::before{background:var(--danger)}
+.sync-detail{font-size:12px;line-height:1.5;color:var(--faint)}
+#sync-url{font-family:var(--mono);font-size:16px;letter-spacing:-.01em}
+#sync-pin-field{margin-top:14px}
+#sync-pin{font-family:var(--mono);letter-spacing:.18em}
+.note.sync-note{margin:14px 0 0;padding:0;border:0;background:none;font-size:12px;line-height:1.6;color:var(--faint)}
 .note{
   margin:0 0 12px;padding:11px 13px;border-radius:11px;font-size:12.5px;line-height:1.65;color:var(--dim);
   background:rgba(94,234,212,.05);border:1px solid rgba(94,234,212,.15);

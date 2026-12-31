@@ -89,6 +89,22 @@
         <datalist id="tag-list"></datalist>
       </section>
 
+      <section class="group" id="group-sync">
+        <h3 data-i18n="secSync"></h3>
+        <div class="sync-status">
+          <span class="sync-badge" id="sync-badge"></span>
+          <span class="sync-detail" id="sync-detail"></span>
+        </div>
+        <label class="field"><span data-i18n="lblSyncUrl"></span><input type="url" id="sync-url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <div class="form-actions">
+          <button type="button" class="btn" id="btn-sync-connect" data-i18n="btnSyncConnect"></button>
+          <button type="button" class="btn" id="btn-sync-disconnect" data-i18n="btnSyncDisconnect"></button>
+        </div>
+        <label class="field" id="sync-pin-field"><span data-i18n="lblPin"></span><input type="password" id="sync-pin" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <button type="button" class="btn primary btn-block" id="btn-sync-push" data-i18n="btnSyncPush"></button>
+        <p class="note sync-note" data-i18n="syncNote"></p>
+      </section>
+
       <section class="group">
         <h3 data-i18n="secData"></h3>
         <p class="note" data-i18n="dataNote"></p>

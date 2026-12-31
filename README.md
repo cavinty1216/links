@@ -10,7 +10,9 @@
 | `index.html` | 페이지 마크업 |
 | `style.css` | 다크 미니멀 스타일 |
 | `data.js` | **기본 데이터** — 프로필·소셜·링크 목록 (여기만 고치면 됩니다) |
-| `app.js` | 렌더링 + 편집 모드(localStorage) + 내보내기/가져오기 |
+| `app.js` | 렌더링 + 편집 모드(localStorage) + 내보내기/가져오기 + Google 시트 동기화 |
+| `gas/Code.gs` | Google Apps Script 백엔드 (시트 읽기/쓰기, PIN 검증) |
+| `gas/README.md` | Google 시트 연동 1분 설정 가이드 |
 | `.nojekyll` | GitHub Pages Jekyll 처리 건너뛰기 |
 
 ## 링크 추가·수정 — 방법 두 가지
@@ -44,14 +46,24 @@
 }
 ```
 
-### 3) 원격 JSON (선택 — Google 시트 연동 슬롯)
-`data.js` 상단의 `remoteEndpoint` 에 `https://...` 주소(Google Apps Script 웹앱 JSON 등)를 넣으면
-페이지가 시작할 때 그 주소에서 같은 모양의 JSON을 불러와 기본값으로 사용합니다.
-비어 있으면 `data.js` + 브라우저 저장만 사용합니다. (현재 빈 값 · 미연동)
+### 3) Google 시트 + Apps Script — 실시간 공개 (선택)
+`gas/Code.gs` 를 Google Apps Script(deployment: 웹 앱 / 모든 사용자)에 붙이고 배포한 뒤,
+편집 → **원격 동기화 (Google 시트)** 에서 웹 앱 URL을 연결하면:
+
+- 페이지를 열 때마다 시트에서 최신 프로필·링크를 불러와 **모든 방문자가 같은 내용**을 봅니다 (실패하면 `data.js` 폴백)
+- 관리자 PIN(시트 `config` 탭에 최초 실행 시 무작위 6자리로 자동 생성, 코드에 하드코딩 없음)을 넣고
+  **시트에 저장 (전체 공개)** 를 누르면 `doPost` → 시트 전체 덮어쓰기 → 다른 사람 화면에도 즉시 반영
+- 배지: **● 로컬 모드** / **● 시트 연결됨**
+- 모두에게 기본으로 시트를 보여주려면 `data.js` 의 `remoteEndpoint` 에 그 URL을 적어 두면 됩니다
+  (연결한 뒤 `data.js 복사` 를 하면 이 값이 함께 찍혀 나옵니다)
+
+설정 방법(시트 만들기 → Apps Script 붙여넣기 → 배포 → URL 복사 → 연결 → PIN → 저장)은 **[gas/README.md](gas/README.md)** 에 있습니다.
+연결하지 않아도 아래 로컬 모드가 그대로 오늘 완벽히 동작합니다.
 
 ## 보안·접근성
 
 - 사용자 입력 텍스트는 전부 `textContent` / DOM 노드 생성으로만 그립니다 (innerHTML은 코드에 박힌 SVG 아이콘 전용).
-- 링크 URL은 `http:` / `https:` 프로토콜만 허용하고, `javascript:` · `data:` 등은 거부합니다.
+- 링크 URL은 `http:` / `https:` 프로토콜만 허용하고, `javascript:` · `data:` 등은 거부합니다 (프런트·Apps Script 양쪽 검증).
+- Google 시트 백엔드는 PIN이 맞을 때만 쓰기(doPost)를 허용하고, `LockService`로 동시 쓰기를 막으며, 셀을 텍스트 서식으로 써서 수식 삽입을 막습니다. 관리자 PIN은 브라우저에 저장하지 않습니다.
 - `prefers-reduced-motion: reduce` 존중, 모달 포커스 트랩·Esc 닫기, 버튼 `aria-label`, 카드 `target="_blank" rel="noopener noreferrer"`.
 - 공개 페이지에는 실명·학교·전화번호·이메일·생년월일 등 개인정보를 넣지 않았습니다 (표시 이름 `cavinty1216` 만).

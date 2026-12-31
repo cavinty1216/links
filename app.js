@@ -9,6 +9,7 @@
 
   const STATE_KEY = 'cavinty1216.links.state.v1';
   const LANG_KEY = 'cavinty1216.links.lang';
+  const REMOTE_KEY = 'cavinty1216.links.remote.v1';
   const FALLBACK_NAME = 'cavinty1216';
   const TAG_SUGGESTIONS = ['3D Game', 'Web App', 'Game Jam', 'AI · Sim', '2D Game', 'Social', 'Link'];
 
@@ -77,7 +78,37 @@
       resetTitle: '기본값으로 되돌릴까요?',
       resetMsg: function (n) { return '이 기기에 저장된 편집 내용이 사라지고, 처음 링크 ' + n + '개와 프로필로 돌아갑니다.'; },
       resetOk: '복원',
-      resetDone: '기본값으로 되돌렸어요'
+      resetDone: '기본값으로 되돌렸어요',
+      secSync: '원격 동기화 (Google 시트)',
+      badgeLocal: '로컬 모드',
+      badgeRemote: '시트 연결됨',
+      badgeConnecting: '연결 중…',
+      detailLocal: '이 브라우저에만 저장돼요 — 방문자에게 공개하려면 data.js로 내보내세요',
+      detailRemote: 'Google 시트에서 불러왔어요 · 방문자 모두 같은 내용을 봐요',
+      detailEmpty: '시트가 연결됐지만 아직 비어 있어요 — 편집 후 "시트에 저장"을 누르면 공개돼요',
+      detailLoading: 'Google 시트에서 불러오는 중…',
+      detailFail: '시트에 연결하지 못했어요 — data.js 기본값을 보여줘요',
+      lblSyncUrl: 'Apps Script 웹 앱 URL',
+      phSyncUrl: 'https://script.google.com/macros/s/.../exec',
+      btnSyncConnect: '연결하고 불러오기',
+      btnSyncDisconnect: '연결 해제',
+      btnSyncPush: '시트에 저장 (전체 공개)',
+      lblPin: '관리자 PIN (Google 시트 config 탭에 있어요)',
+      phPin: 'PIN',
+      syncNote: '시트를 연결하면 방문자 모두가 같은 내용을 봐요. PIN은 시트 config 탭에 자동으로 만들어지고, PIN을 넣고 저장을 누르면 지금 화면이 모든 방문자에게 바로 공개됩니다.',
+      syncUrlInvalid: 'https://script.google.com/macros/s/.../exec 주소를 넣어 주세요.',
+      syncConnected: '시트에 연결됐어요 — 불러왔어요',
+      syncConnectedEmpty: '연결됐어요. 시트가 비어 있어 data.js 값을 보여줘요',
+      syncConnectFail: '불러오지 못했어요 — URL과 배포 설정("모든 사용자")을 확인해 주세요',
+      syncDisconnected: '연결을 해제했어요 — 로컬 모드로 돌아왔어요',
+      syncNoUrl: '먼저 Apps Script URL을 연결해 주세요',
+      syncPinNeeded: '관리자 PIN을 입력해 주세요',
+      syncPushed: '시트에 저장했어요 — 이제 모든 방문자가 봐요',
+      syncBadPin: 'PIN이 시트 값과 달라요',
+      syncPinNotSet: '시트에 PIN이 아직 없어요 — 시트 config 탭을 확인해 주세요',
+      syncFail: '저장하지 못했어요 — 연결과 PIN을 확인해 주세요',
+      resetTitleRemote: '시트에 공개된 내용으로 되돌릴까요?',
+      resetMsgRemote: '이 기기에 저장된 편집 내용이 사라지고, 지금 시트에 공개된 프로필·링크로 돌아갑니다.'
     },
     en: {
       edit: 'Edit',
@@ -142,7 +173,37 @@
       resetTitle: 'Restore the defaults?',
       resetMsg: function (n) { return 'Edits saved in this browser are cleared and the original ' + n + ' links and profile come back.'; },
       resetOk: 'Restore',
-      resetDone: 'Defaults restored'
+      resetDone: 'Defaults restored',
+      secSync: 'Remote sync (Google Sheet)',
+      badgeLocal: 'Local mode',
+      badgeRemote: 'Sheet connected',
+      badgeConnecting: 'Connecting…',
+      detailLocal: 'Saved in this browser only — export data.js to publish',
+      detailRemote: 'Loaded from Google Sheets · every visitor sees the same',
+      detailEmpty: 'Sheet connected but empty — edit, then press "Save to sheet" to publish',
+      detailLoading: 'Loading from Google Sheets…',
+      detailFail: "Couldn't reach the sheet — showing data.js defaults",
+      lblSyncUrl: 'Apps Script web app URL',
+      phSyncUrl: 'https://script.google.com/macros/s/.../exec',
+      btnSyncConnect: 'Connect & load',
+      btnSyncDisconnect: 'Disconnect',
+      btnSyncPush: 'Save to sheet (publish)',
+      lblPin: 'Admin PIN (in the Google Sheet config tab)',
+      phPin: 'PIN',
+      syncNote: 'Once connected, every visitor sees the same content. The PIN is created automatically in the sheet config tab — enter it and save to publish this screen to everyone right away.',
+      syncUrlInvalid: 'Enter the https://script.google.com/macros/s/.../exec address.',
+      syncConnected: 'Connected — loaded from the sheet',
+      syncConnectedEmpty: 'Connected. The sheet is empty, showing data.js values',
+      syncConnectFail: 'Couldn\'t load — check the URL and the "Anyone" deployment access',
+      syncDisconnected: 'Disconnected — back to local mode',
+      syncNoUrl: 'Connect an Apps Script URL first',
+      syncPinNeeded: 'Enter the admin PIN',
+      syncPushed: 'Saved to the sheet — now visible to every visitor',
+      syncBadPin: 'That PIN doesn\'t match the sheet',
+      syncPinNotSet: 'No PIN on the sheet yet — check the config tab',
+      syncFail: 'Couldn\'t save — check the connection and PIN',
+      resetTitleRemote: 'Revert to what the sheet shows?',
+      resetMsgRemote: 'Edits saved in this browser are cleared and the profile & links currently published on the sheet come back.'
     }
   };
 
@@ -334,8 +395,13 @@
 
   /* ── app state ────────────────────────────────────────────── */
   let LANG = 'ko';
-  let baseConfig = null;      // defaults from data.js (or remoteEndpoint when set)
-  let state = null;           // working copy: { profile, socials, links }
+  let dataDefaults = null;    // data.js 기본값 { profile, socials, links }
+  let dataEndpoint = '';      // data.js 에 적힌 remoteEndpoint
+  let remoteBase = null;      // Google 시트에서 불러온 기본값 (연결됐을 때)
+  let remoteUrl = '';         // 지금 쓰는 Apps Script 웹 앱 URL
+  let remoteStatus = 'off';   // off | idle | loading | ok | empty | fail
+  let pushBusy = false;
+  let state = null;           // 작업 사본(draft): { profile, socials, links }
   let editingId = null;       // link id expanded in the editor
   let lastFocus = null;
   let confirmCtx = null;
@@ -524,7 +590,7 @@
   /* ── export formats ───────────────────────────────────────── */
   function buildDataJs() {
     const out = {
-      remoteEndpoint: (baseConfig && baseConfig.remoteEndpoint) || '',
+      remoteEndpoint: remoteUrl || '',
       profile: state.profile,
       socials: state.socials,
       links: state.links
@@ -775,15 +841,16 @@
   }
 
   function resetToDefaults() {
-    const n = baseConfig.links.length;
+    const truth = sourceOfTruth();
+    const usingRemote = !!remoteBase;
     confirmDialog({
-      title: t('resetTitle'),
-      message: t('resetMsg', n),
+      title: usingRemote ? t('resetTitleRemote') : t('resetTitle'),
+      message: usingRemote ? t('resetMsgRemote') : t('resetMsg', truth.links.length),
       okLabel: t('resetOk')
     }).then(function (ok) {
       if (!ok) return;
       try { localStorage.removeItem(STATE_KEY); } catch (err) {}
-      state = clone(baseConfig);
+      state = clone(truth);
       editingId = null;
       fillProfileInputs();
       renderAll();
@@ -899,6 +966,7 @@
     renderTagList();
     renderAddForm();
     renderEditList();
+    updateSyncUi();
     $('#editor').hidden = false;
     document.body.classList.add('locked');
     $('#sheet-body').scrollTop = 0;
@@ -944,6 +1012,7 @@
     saveLang();
     applyStaticI18n();
     renderAll();
+    updateSyncUi();
     if (!$('#editor').hidden) {
       renderTagList();
       renderAddForm();
@@ -984,6 +1053,208 @@
     });
   }
 
+  /* ── remote sync: Google Sheet via Apps Script ────────────── */
+  function storedRemoteUrl() {
+    try {
+      const v = localStorage.getItem(REMOTE_KEY);
+      return v === null ? null : v;
+    } catch (err) { return null; }
+  }
+
+  function setStoredRemoteUrl(url) {
+    try { localStorage.setItem(REMOTE_KEY, url || ''); } catch (err) {}
+  }
+
+  /* 기본값 복원의 기준: 시트에서 불러온 값 > data.js 값 */
+  function sourceOfTruth() { return remoteBase || dataDefaults; }
+
+  /* { ok, profile, socials, links, updatedAt } → { profile, socials, links } */
+  function normalizeRemote(j) {
+    if (!j || typeof j !== 'object') return null;
+    if (j.ok === false) return null;
+    return normalizeState({ profile: j.profile, socials: j.socials, links: j.links });
+  }
+
+  function remoteTimeout() {
+    return typeof AbortController === 'function' ? new AbortController() : null;
+  }
+
+  async function fetchRemote(url) {
+    let timer = null;
+    try {
+      const ctrl = remoteTimeout();
+      if (ctrl) timer = setTimeout(function () { ctrl.abort(); }, 7000);
+      const res = await fetch(url, {
+        method: 'GET',
+        cache: 'no-store',
+        redirect: 'follow',
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (timer) clearTimeout(timer);
+      if (!res.ok) return null;
+      const j = await res.json();
+      return normalizeRemote(j);
+    } catch (err) {
+      if (timer) clearTimeout(timer);
+      return null;
+    }
+  }
+
+  function isRemoteEmpty(remote) {
+    const p = remote.profile || {};
+    const hasProfile = !!(p.name || p.role || p.status || (p.bio && (p.bio.ko || p.bio.en)));
+    return !remote.links.length && !hasProfile;
+  }
+
+  /* 시트에서 받은 값을 remoteBase 로 반영. 'ok' 또는 'empty' 반환 */
+  function applyRemote(remote) {
+    if (isRemoteEmpty(remote)) {
+      remoteBase = null;
+      remoteStatus = 'empty';
+      return 'empty';
+    }
+    if (!remote.socials.length) remote.socials = clone(dataDefaults.socials);
+    remoteBase = remote;
+    remoteStatus = 'ok';
+    return 'ok';
+  }
+
+  /* 페이지 열 때(또는 연결 버튼) 시트에서 불러오기. 'ok'|'empty'|'fail'|'off' 반환 */
+  async function refreshRemote() {
+    if (!remoteUrl) {
+      remoteBase = null;
+      remoteStatus = 'off';
+      updateSyncUi();
+      return 'off';
+    }
+    remoteStatus = 'loading';
+    updateSyncUi();
+    const remote = await fetchRemote(remoteUrl);
+    if (!remote) {
+      remoteStatus = 'fail';
+      updateSyncUi();
+      return 'fail';
+    }
+    const mode = applyRemote(remote);
+    // 이 브라우저에 저장된 draft 가 없을 때만 화면을 시트 내용으로 바꿔요
+    if (!loadSaved()) {
+      const next = clone(sourceOfTruth());
+      if (JSON.stringify(next) !== JSON.stringify(state)) {
+        state = next;
+        renderAll();
+        if (!$('#editor').hidden) fillProfileInputs();
+      }
+    }
+    updateSyncUi();
+    return mode;
+  }
+
+  async function onSyncConnect() {
+    const input = $('#sync-url');
+    input.classList.remove('invalid');
+    const url = normalizeUrl(input.value);
+    if (!url) {
+      input.classList.add('invalid');
+      input.focus();
+      toast(t('syncUrlInvalid'));
+      return;
+    }
+    $('#btn-sync-connect').disabled = true;
+    remoteUrl = url;
+    setStoredRemoteUrl(url);
+    $('#sync-pin').classList.remove('invalid');
+    const mode = await refreshRemote();
+    $('#btn-sync-connect').disabled = false;
+    if (mode === 'ok') toast(t('syncConnected'));
+    else if (mode === 'empty') toast(t('syncConnectedEmpty'));
+    else if (mode === 'fail') toast(t('syncConnectFail'));
+  }
+
+  function onSyncDisconnect() {
+    remoteUrl = '';
+    setStoredRemoteUrl('');
+    remoteBase = null;
+    remoteStatus = 'off';
+    updateSyncUi();
+    toast(t('syncDisconnected'));
+  }
+
+  async function onSyncPush() {
+    if (pushBusy) return;
+    if (!remoteUrl) { toast(t('syncNoUrl')); return; }
+    const pinInput = $('#sync-pin');
+    pinInput.classList.remove('invalid');
+    const pin = pinInput.value.trim();
+    if (!pin) {
+      pinInput.classList.add('invalid');
+      pinInput.focus();
+      toast(t('syncPinNeeded'));
+      return;
+    }
+    pushBusy = true;
+    updateSyncUi();
+    try {
+      const res = await fetch(remoteUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ pin: pin, profile: state.profile, socials: state.socials, links: state.links })
+      });
+      let j = null;
+      try { j = await res.json(); } catch (err) { j = null; }
+      if (j && j.ok) {
+        remoteBase = clone(state);
+        remoteStatus = 'ok';
+        // 시트가 이제 진짜 내용이 됐으니 이 기기의 draft 는 비웁니다 (다음에 열면 시트에서 불러옴)
+        try { localStorage.removeItem(STATE_KEY); } catch (err) {}
+        pinInput.value = '';
+        toast(t('syncPushed'));
+      } else if (j && j.error === 'bad_pin') {
+        pinInput.classList.add('invalid');
+        toast(t('syncBadPin'));
+      } else if (j && j.error === 'pin_not_set') {
+        toast(t('syncPinNotSet'));
+      } else {
+        toast(t('syncFail'));
+      }
+    } catch (err) {
+      toast(t('syncFail'));
+    }
+    pushBusy = false;
+    updateSyncUi();
+  }
+
+  function updateSyncUi() {
+    const badge = $('#sync-badge');
+    const detail = $('#sync-detail');
+    const urlInput = $('#sync-url');
+    const pinInput = $('#sync-pin');
+
+    const on = remoteStatus === 'ok' || remoteStatus === 'empty';
+    badge.className = 'sync-badge' +
+      (remoteStatus === 'ok' ? ' is-on' :
+       remoteStatus === 'empty' || remoteStatus === 'loading' || remoteStatus === 'idle' ? ' is-wait' :
+       remoteStatus === 'fail' ? ' is-fail' : '');
+    badge.textContent = on ? t('badgeRemote')
+      : (remoteStatus === 'loading' || remoteStatus === 'idle') ? t('badgeConnecting')
+      : t('badgeLocal');
+
+    detail.textContent =
+      remoteStatus === 'ok' ? t('detailRemote') :
+      remoteStatus === 'empty' ? t('detailEmpty') :
+      remoteStatus === 'loading' || remoteStatus === 'idle' ? t('detailLoading') :
+      remoteStatus === 'fail' ? t('detailFail') : t('detailLocal');
+
+    if (document.activeElement !== urlInput) urlInput.value = remoteUrl || '';
+    urlInput.placeholder = t('phSyncUrl');
+    pinInput.placeholder = t('phPin');
+    $('#btn-sync-connect').disabled = remoteStatus === 'loading';
+    $('#btn-sync-disconnect').hidden = !remoteUrl;
+    $('#btn-sync-push').disabled = !remoteUrl || pushBusy;
+    pinInput.disabled = !remoteUrl;
+  }
+
   /* ── wiring ───────────────────────────────────────────────── */
   function bindStaticEvents() {
     $('#btn-edit').append(svgIcon('pencil', 17));
@@ -1020,6 +1291,11 @@
     });
     $('#btn-import-json').addEventListener('click', function () { $('#file-import').click(); });
     $('#file-import').addEventListener('change', onImportFile);
+    $('#btn-sync-connect').addEventListener('click', onSyncConnect);
+    $('#btn-sync-disconnect').addEventListener('click', onSyncDisconnect);
+    $('#btn-sync-push').addEventListener('click', onSyncPush);
+    $('#sync-pin').addEventListener('input', function () { $('#sync-pin').classList.remove('invalid'); });
+    $('#sync-url').addEventListener('input', function () { $('#sync-url').classList.remove('invalid'); });
     $('#btn-reset').addEventListener('click', resetToDefaults);
 
     document.addEventListener('keydown', function (e) {
@@ -1042,25 +1318,18 @@
     LANG = loadLang();
 
     const cfg = (typeof window.LINKS_CONFIG === 'object' && window.LINKS_CONFIG) || {};
-    baseConfig = configToState(cfg);
-    baseConfig.remoteEndpoint = typeof cfg.remoteEndpoint === 'string' ? cfg.remoteEndpoint.trim() : '';
+    dataDefaults = configToState(cfg);
+    dataEndpoint = normalizeUrl(cfg.remoteEndpoint || '');
 
-    // Optional remote JSON (Google Sheet / Apps Script). Empty by default.
-    if (baseConfig.remoteEndpoint && /^https?:\/\//i.test(baseConfig.remoteEndpoint)) {
-      try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(function () { ctrl.abort(); }, 4500);
-        const res = await fetch(baseConfig.remoteEndpoint, { signal: ctrl.signal, cache: 'no-store' });
-        clearTimeout(timer);
-        if (res.ok) {
-          const remote = normalizeState(await res.json());
-          if (remote) { remote.remoteEndpoint = baseConfig.remoteEndpoint; baseConfig = remote; }
-        }
-      } catch (err) { /* remote is optional — keep data.js as the base */ }
-    }
+    const stored = storedRemoteUrl();
+    remoteUrl = stored !== null ? stored : dataEndpoint;
+    remoteBase = null;
+    remoteStatus = remoteUrl ? 'idle' : 'off';
+    pushBusy = false;
 
+    // 먼저 data.js(또는 이 브라우저 draft)로 바로 그려서 화면이 비는 시간이 없어요
     const saved = loadSaved();
-    state = saved || clone(baseConfig);
+    state = saved || clone(dataDefaults);
     state.socials = state.socials || [];
     state.links = state.links || [];
 
@@ -1068,6 +1337,10 @@
     $('#year').textContent = String(Math.max(2027, new Date().getFullYear()));
     bindStaticEvents();
     renderAll();
+    updateSyncUi();
+
+    // remoteEndpoint 가 있으면 시트에서 최신 내용을 불러와 교체합니다 (실패하면 data.js 유지)
+    if (remoteUrl) refreshRemote();
   }
 
   if (document.readyState === 'loading') {
