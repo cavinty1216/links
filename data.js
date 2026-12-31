@@ -16,7 +16,8 @@ window.LINKS_CONFIG = {
   // · 주소를 넣으면: 페이지를 열 때마다 시트에서 최신 프로필·링크를 불러와
   //   모든 방문자에게 똑같이 보여줍니다 (못 불러오면 data.js 값으로 폴백)
   // 편집 → 원격 동기화 에서 연결한 URL 도 같은 역할을 해요 (그 브라우저에만 저장).
-  remoteEndpoint: "",
+  // 지금은 cavinty1216 links 시트(gas/Code.gs 배포 v1)가 연결되어 있습니다.
+  remoteEndpoint: "https://script.google.com/macros/s/AKfycbzFhXRyWHVwkP8UiGZ3ior7PRR-Hlx3FqpcTwWEwSnbafVIo38UYxAVLtiwj79_FdEy/exec",
 
   profile: {
     name: "cavinty1216",
