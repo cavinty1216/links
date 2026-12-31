@@ -1083,7 +1083,7 @@
     let timer = null;
     try {
       const ctrl = remoteTimeout();
-      if (ctrl) timer = setTimeout(function () { ctrl.abort(); }, 7000);
+      if (ctrl) timer = setTimeout(function () { ctrl.abort(); }, 12000);
       const res = await fetch(url, {
         method: 'GET',
         cache: 'no-store',
