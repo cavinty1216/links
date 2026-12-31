@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>cavinty1216 — Links</title>
+<meta name="description" content="cavinty1216 — AI · Web · Game Builder. Web apps, 3D games and AI experiments.">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="cavinty1216">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="cavinty1216 — Links">
+<meta property="og:description" content="AI · Web · Game Builder — web apps, 3D games & AI experiments.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230a0a0c'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='13.5' fill='none' stroke='%2327272a' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='ui-monospace,monospace' font-size='27' font-weight='700' fill='%235eead4' text-anchor='middle'%3E%26gt%3B_%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="avatar" aria-hidden="true"><span class="av-mark">&gt;_</span></div>
+      <div class="hero-actions">
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="ko" aria-pressed="true">KO</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" id="btn-edit" class="icon-btn edit-toggle" data-i18n-aria="editLink" data-i18n-title="editLink" aria-label="링크 편집" title="링크 편집"></button>
+      </div>
+    </div>
+    <p class="role" id="profile-role"></p>
+    <h1 class="name" id="profile-name"></h1>
+    <p class="bio" id="profile-bio"></p>
+    <p class="status" id="profile-status-wrap"><span class="dot" aria-hidden="true"></span><span id="profile-status"></span></p>
+  </header>
+
+  <nav class="actions" id="actions" aria-label="Links"></nav>
+
+  <main>
+    <div class="section-head">
+      <span id="featured-label">FEATURED</span>
+      <i class="rule" aria-hidden="true"></i>
+      <span class="count" id="count">00</span>
+    </div>
+    <div class="links" id="links"></div>
+    <div class="empty" id="empty" hidden>
+      <p data-i18n="empty"></p>
+      <button type="button" class="btn" id="empty-edit" data-i18n="emptyCta"></button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year">2027</span> <span id="foot-name">cavinty1216</span></span>
+    <span class="fine">Built with zero bloat</span>
+  </footer>
+</div>
+
+<!-- ───────── 편집 패널 ───────── -->
+<div id="editor" class="overlay" hidden>
+  <div class="sheet" id="editor-sheet" role="dialog" aria-modal="true" aria-labelledby="editor-title" tabindex="-1">
+    <div class="sheet-head">
+      <div>
+        <h2 id="editor-title" data-i18n="editorTitle">링크 편집</h2>
+        <p class="sheet-sub" data-i18n="editorSub">이 브라우저에만 저장돼요 · 즉시 반영</p>
+      </div>
+      <button type="button" id="editor-close" class="icon-btn" data-i18n-aria="close" aria-label="닫기"></button>
+    </div>
+    <div class="sheet-body" id="sheet-body">
+      <section class="group">
+        <h3 data-i18n="secProfile"></h3>
+        <label class="field"><span data-i18n="lblName"></span><input type="text" id="f-name" maxlength="40" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+        <label class="field"><span data-i18n="lblRole"></span><input type="text" id="f-role" maxlength="60" autocomplete="off"></label>
+        <label class="field"><span data-i18n="lblBioKo"></span><input type="text" id="f-bio-ko" maxlength="120" autocomplete="off"></label>
+        <label class="field"><span data-i18n="lblBioEn"></span><input type="text" id="f-bio-en" maxlength="160" autocomplete="off" spellcheck="false" lang="en"></label>
+        <label class="field"><span data-i18n="lblStatus"></span><input type="text" id="f-status" maxlength="60" autocomplete="off"></label>
+      </section>
+
+      <section class="group">
+        <h3 data-i18n="secLinks"></h3>
+        <ul class="edit-list" id="edit-list"></ul>
+      </section>
+
+      <section class="group">
+        <h3 data-i18n="secAdd"></h3>
+        <div id="add-form-slot"></div>
+        <datalist id="tag-list"></datalist>
+      </section>
+
+      <section class="group">
+        <h3 data-i18n="secData"></h3>
+        <p class="note" data-i18n="dataNote"></p>
+        <div class="btn-grid">
+          <button type="button" class="btn" id="btn-copy-datapreview" data-i18n="btnCopyDataJs"></button>
+          <button type="button" class="btn" id="btn-download-datapreview" data-i18n="btnDownloadDataJs"></button>
+          <button type="button" class="btn" id="btn-export-json" data-i18n="btnExportJson"></button>
+          <button type="button" class="btn" id="btn-import-json" data-i18n="btnImportJson"></button>
+        </div>
+        <input type="file" id="file-import" accept=".json,application/json" hidden>
+      </section>
+
+      <section class="group">
+        <h3 data-i18n="secReset"></h3>
+        <button type="button" class="btn danger" id="btn-reset" data-i18n="btnReset"></button>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── 확인 대화상자 ───────── -->
+<div id="confirm" class="overlay" hidden>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
+    <h3 id="confirm-title"></h3>
+    <p id="confirm-msg"></p>
+    <div class="form-actions">
+      <button type="button" class="btn" id="confirm-cancel">취소</button>
+      <button type="button" class="btn solid-danger" id="confirm-ok">삭제</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
