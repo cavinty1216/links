@@ -21,26 +21,27 @@
 <body>
 <div class="page">
   <header class="hero">
-    <div class="hero-top">
+    <div class="hero-top" style="--i:0">
       <div class="avatar" aria-hidden="true"><span class="av-mark">&gt;_</span></div>
       <div class="hero-actions">
-        <div class="lang" role="group" aria-label="Language">
+        <div class="lang" id="lang-switch" role="group" aria-label="Language">
+          <span class="lang-pill" aria-hidden="true"></span>
           <button type="button" data-lang="ko" aria-pressed="true">KO</button>
           <button type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
         <button type="button" id="btn-edit" class="icon-btn edit-toggle" data-i18n-aria="editLink" data-i18n-title="editLink" aria-label="링크 편집" title="링크 편집"></button>
       </div>
     </div>
-    <p class="role" id="profile-role"></p>
-    <h1 class="name" id="profile-name"></h1>
-    <p class="bio" id="profile-bio"></p>
-    <p class="status" id="profile-status-wrap"><span class="dot" aria-hidden="true"></span><span id="profile-status"></span></p>
+    <p class="role" id="profile-role" style="--i:1"></p>
+    <h1 class="name" id="profile-name" style="--i:2"></h1>
+    <p class="bio" id="profile-bio" style="--i:3"></p>
+    <p class="status" id="profile-status-wrap" style="--i:4"><span class="dot" aria-hidden="true"></span><span id="profile-status"></span></p>
   </header>
 
-  <nav class="actions" id="actions" aria-label="Links"></nav>
+  <nav class="actions" id="actions" aria-label="Links" style="--i:5"></nav>
 
   <main>
-    <div class="section-head">
+    <div class="section-head" style="--i:6">
       <span id="featured-label">FEATURED</span>
       <i class="rule" aria-hidden="true"></i>
       <span class="count" id="count">00</span>

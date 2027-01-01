@@ -19,6 +19,7 @@
       edit: '편집',
       share: '링크 복사',
       shareDone: '링크를 복사했어요',
+      shareDoneShort: '복사됨',
       shareFail: '복사하지 못했어요. 주소창의 링크를 직접 복사해 주세요.',
       empty: '보이는 링크가 아직 없어요.',
       emptyCta: '편집에서 링크 추가하기',
@@ -114,6 +115,7 @@
       edit: 'Edit',
       share: 'Copy link',
       shareDone: 'Link copied',
+      shareDoneShort: 'Copied',
       shareFail: "Couldn't copy — copy the link from the address bar instead.",
       empty: 'No visible links yet.',
       emptyCta: 'Add one in Edit',
@@ -225,7 +227,8 @@
     arrowUp: { body: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>' },
     arrowDown: { body: '<path d="M12 5v14"/><path d="M6 13l6 6 6-6"/>' },
     trash: { body: '<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.9 12.5h9.2L17.5 7"/>' },
-    x: { body: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>' }
+    x: { body: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>' },
+    check: { body: '<path d="M5 12.5l4.3 4.3L19 7"/>' }
   };
 
   /* ── tiny DOM helpers ─────────────────────────────────────── */
@@ -406,6 +409,99 @@
   let lastFocus = null;
   let confirmCtx = null;
   let toastTimer = null;
+  let editorOpen = false;
+  let confirmSeq = 0;
+  let shareTimer = null;
+  let newItemId = null;     // edit-list item to animate in on the next render
+  let pulseToggleId = null; // eye button to pop on the next render
+  let formOpenId = null;    // inline form that just opened (plays its entrance once)
+
+  /* ── motion helpers (interaction-driven only, reduced-motion aware) ── */
+  const MQ_REDUCED = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const MQ_HOVER = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+  const FLIP_MS = 280;
+
+  function reducedMotion() { return !!(MQ_REDUCED && MQ_REDUCED.matches); }
+  function hoverCapable() { return !!(MQ_HOVER && MQ_HOVER.matches); }
+
+  /* Run fn once el's transition ends (immediately when motion is reduced). */
+  function afterMotion(el, ms, fn) {
+    let done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      if (el) el.removeEventListener('transitionend', onEnd);
+      fn();
+    }
+    function onEnd(e) { if (e.target === el) finish(); }
+    if (!el || reducedMotion() || ms <= 0) { finish(); return; }
+    el.addEventListener('transitionend', onEnd);
+    setTimeout(finish, ms + 90);
+  }
+
+  function measureItems(root, selector) {
+    const map = {};
+    $$(selector, root).forEach(function (el) {
+      const id = el.getAttribute('data-id');
+      if (!id) return;
+      const r = el.getBoundingClientRect();
+      map[id] = { top: r.top, height: r.height };
+    });
+    return map;
+  }
+
+  /* FLIP: glide items from where they were to where they now sit. */
+  function flipItems(root, selector, prev) {
+    if (reducedMotion()) return;
+    $$(selector, root).forEach(function (el) {
+      const id = el.getAttribute('data-id');
+      if (!id || !prev[id]) return;
+      const r = el.getBoundingClientRect();
+      const dy = prev[id].top - r.top;
+      const dh = r.height - prev[id].height;
+      const move = Math.abs(dy) > 0.5;
+      const size = Math.abs(dh) > 1 && Math.abs(dh) < 1200;
+      if (!move && !size) return;
+      if (size) {
+        el.style.height = prev[id].height + 'px';
+        el.style.overflow = 'hidden';
+      }
+      if (move) {
+        el.style.transition = 'none';
+        el.style.transform = 'translateY(' + dy + 'px)';
+      }
+      void el.offsetHeight;
+      requestAnimationFrame(function () {
+        el.style.transition = 'height ' + FLIP_MS + 'ms cubic-bezier(.22,1,.36,1),transform ' + FLIP_MS + 'ms cubic-bezier(.22,1,.36,1)';
+        if (size) el.style.height = r.height + 'px';
+        if (move) el.style.transform = '';
+        afterMotion(el, FLIP_MS, function () {
+          el.style.transition = '';
+          el.style.height = '';
+          el.style.overflow = '';
+          el.style.transform = '';
+        });
+      });
+    });
+  }
+
+  /* Collapse an edit-list row, then run done(). */
+  function collapseItem(li, done) {
+    if (!li || reducedMotion()) { done(); return; }
+    li.style.height = li.offsetHeight + 'px';
+    void li.offsetHeight;
+    li.classList.add('is-leaving');
+    let fired = false;
+    function fin() {
+      if (fired) return;
+      fired = true;
+      li.removeEventListener('transitionend', onEnd);
+      done();
+    }
+    function onEnd(e) { if (e.target === li && e.propertyName === 'height') fin(); }
+    li.addEventListener('transitionend', onEnd);
+    setTimeout(fin, 340);
+  }
 
   function saveState() {
     try {
@@ -443,6 +539,49 @@
     $$('[data-i18n-title]').forEach(function (el) { el.setAttribute('title', t(el.getAttribute('data-i18n-title'))); });
     $$('.lang button').forEach(function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG ? 'true' : 'false');
+    });
+    positionLangPill();
+  }
+
+  /* ── sliding language pill ────────────────────────────────── */
+  function positionLangPill() {
+    const group = $('#lang-switch');
+    if (!group) return;
+    const pill = $('.lang-pill', group);
+    const active = $('button[aria-pressed="true"]', group);
+    if (!pill || !active || !active.offsetWidth) return;
+    pill.style.width = active.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+  }
+
+  /* Place the pill once layout is measurable, then enable its slide transition. */
+  function primeLangPill() {
+    const group = $('#lang-switch');
+    const active = group && $('button[aria-pressed="true"]', group);
+    if (!group || !active || !active.offsetWidth) return;
+    positionLangPill();
+    requestAnimationFrame(function () { group.classList.add('is-ready'); });
+  }
+
+  /* Very faint pointer-following sheen on link cards (mouse hover only). */
+  function bindCardSheen() {
+    const wrap = $('#links');
+    if (!wrap) return;
+    let raf = 0;
+    let px = 0, py = 0, card = null;
+    wrap.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch' || !hoverCapable()) return;
+      const c = e.target && e.target.closest ? e.target.closest('.card') : null;
+      if (!c) return;
+      card = c; px = e.clientX; py = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (px - r.left).toFixed(1) + 'px');
+        card.style.setProperty('--my', (py - r.top).toFixed(1) + 'px');
+      });
     });
   }
 
@@ -489,14 +628,17 @@
         'aria-label': s.label || 'Link'
       }, svgIcon(s.icon || 'link', 17), h('span', { text: s.label || 'Link' })));
     });
+    const shareIco = h('span', { class: 'swap-ico', 'aria-hidden': 'true' }, svgIcon('share', 17), svgIcon('check', 17));
     const shareBtn = h('button', { type: 'button', class: 'action', id: 'btn-share', 'aria-label': t('share') },
-      svgIcon('share', 17), h('span', { text: t('share') }));
+      shareIco, h('span', { class: 'action-label', text: t('share') }));
     shareBtn.addEventListener('click', onShare);
     nav.append(shareBtn);
   }
 
-  function renderLinks() {
+  function renderLinks(opts) {
+    opts = opts || {};
     const wrap = $('#links');
+    const prev = measureItems(wrap, '.card');
     wrap.replaceChildren();
     const visible = state.links.filter(function (l) { return l.visible; });
     $('#count').textContent = String(visible.length).padStart(2, '0');
@@ -517,15 +659,22 @@
         ),
         h('span', { class: 'card-arrow', 'aria-hidden': 'true' }, svgIcon('arrowUpRight', 16))
       );
-      card.style.setProperty('--i', String(i));
+      card.setAttribute('data-id', l.id);
+      if (opts.enter) {
+        card.classList.add('enter');
+        card.style.setProperty('--i', String(i));
+      } else if (!prev[l.id]) {
+        card.classList.add('appear');
+      }
       wrap.append(card);
     });
+    if (!opts.enter) flipItems(wrap, '.card', prev);
   }
 
-  function renderAll() {
+  function renderAll(opts) {
     renderProfile();
     renderSocials();
-    renderLinks();
+    renderLinks(opts);
   }
 
   /* ── toast ────────────────────────────────────────────────── */
@@ -584,6 +733,17 @@
       : location.href;
     copyText(url).then(function (ok) {
       toast(ok ? t('shareDone') : t('shareFail'));
+      if (!ok) return;
+      const btn = $('#btn-share');
+      if (!btn) return;
+      const label = $('.action-label', btn);
+      btn.classList.add('is-copied');
+      if (label) label.textContent = t('shareDoneShort');
+      if (shareTimer) clearTimeout(shareTimer);
+      shareTimer = setTimeout(function () {
+        btn.classList.remove('is-copied');
+        if (label) label.textContent = t('share');
+      }, 1800);
     });
   }
 
@@ -614,13 +774,22 @@
   function confirmDialog(opts) {
     return new Promise(function (resolve) {
       const prev = document.activeElement;
+      const ov = $('#confirm');
       $('#confirm-title').textContent = opts.title;
       $('#confirm-msg').textContent = opts.message;
       $('#confirm-ok').textContent = opts.okLabel;
       $('#confirm-cancel').textContent = opts.cancelLabel || t('btnCancel');
-      $('#confirm').hidden = false;
-      confirmCtx = { resolve: resolve, prev: prev };
-      requestAnimationFrame(function () { $('#confirm-cancel').focus(); });
+      confirmSeq += 1;
+      const seq = confirmSeq;
+      ov.hidden = false;
+      ov.classList.remove('is-open');
+      void ov.offsetWidth;
+      confirmCtx = { resolve: resolve, prev: prev, seq: seq };
+      requestAnimationFrame(function () {
+        if (!confirmCtx || confirmCtx.seq !== seq) return;
+        ov.classList.add('is-open');
+        $('#confirm-cancel').focus();
+      });
     });
   }
 
@@ -628,11 +797,15 @@
     if (!confirmCtx) return;
     const ctx = confirmCtx;
     confirmCtx = null;
-    $('#confirm').hidden = true;
-    if (ctx.prev && typeof ctx.prev.focus === 'function') {
-      try { ctx.prev.focus(); } catch (err) {}
-    }
-    ctx.resolve(result);
+    const ov = $('#confirm');
+    ov.classList.remove('is-open');
+    afterMotion($('.dialog', ov), 280, function () {
+      if (!confirmCtx && ctx.seq === confirmSeq) ov.hidden = true;
+      if (ctx.prev && typeof ctx.prev.focus === 'function') {
+        try { ctx.prev.focus(); } catch (err) {}
+      }
+      ctx.resolve(result);
+    });
   }
 
   /* ── link CRUD ────────────────────────────────────────────── */
@@ -768,6 +941,7 @@
     saveState();
     renderAll();
     renderTagList();
+    newItemId = link.id;
     renderEditList();
     const li = $('#edit-list li[data-id="' + link.id + '"]');
     if (li && typeof li.scrollIntoView === 'function') {
@@ -797,6 +971,7 @@
     l.visible = !l.visible;
     saveState();
     renderAll();
+    pulseToggleId = id;
     renderEditList();
     toast(t(l.visible ? 'showDone' : 'hideDone'));
   }
@@ -828,15 +1003,20 @@
       okLabel: t('deleteOk')
     }).then(function (ok) {
       if (!ok) return;
-      const i = state.links.findIndex(function (x) { return x.id === id; });
-      if (i < 0) return;
-      state.links.splice(i, 1);
       if (editingId === id) editingId = null;
-      saveState();
-      renderAll();
-      renderTagList();
-      renderEditList();
-      toast(t('deleted'));
+      const li = $('#edit-list li[data-id="' + id + '"]');
+      const finish = function () {
+        const i = state.links.findIndex(function (x) { return x.id === id; });
+        if (i < 0) return;
+        state.links.splice(i, 1);
+        saveState();
+        renderAll();
+        renderTagList();
+        renderEditList();
+        toast(t('deleted'));
+      };
+      if (li) collapseItem(li, finish);
+      else finish();
     });
   }
 
@@ -881,14 +1061,17 @@
 
   function renderEditList() {
     const list = $('#edit-list');
+    const prev = measureItems(list, '.edit-item');
     list.replaceChildren();
+    const newId = newItemId; newItemId = null;
+    const pulseId = pulseToggleId; pulseToggleId = null;
     if (!state.links.length) {
       list.append(h('li', { class: 'edit-empty', text: t('empty') }));
       return;
     }
     state.links.forEach(function (l, i) {
       const li = h('li', {
-        class: 'edit-item' + (l.visible ? '' : ' is-hidden') + (editingId === l.id ? ' is-editing' : '')
+        class: 'edit-item' + (l.visible ? '' : ' is-hidden') + (editingId === l.id ? ' is-editing' : '') + (newId === l.id ? ' is-new' : '')
       });
       li.dataset.id = l.id;
 
@@ -900,7 +1083,9 @@
         h('span', { class: 'edit-url', text: prettyUrl(l.url) })
       );
       info.addEventListener('click', function () {
-        editingId = editingId === l.id ? null : l.id;
+        const opening = editingId !== l.id;
+        editingId = opening ? l.id : null;
+        if (opening) formOpenId = l.id;
         renderEditList();
         if (editingId) {
           const first = $('#edit-list li[data-id="' + l.id + '"] .lform input');
@@ -908,8 +1093,11 @@
         }
       });
 
+      const eye = iconBtn(l.visible ? 'eye' : 'eyeOff', t(l.visible ? 'hide' : 'show'), function () { toggleVisible(l.id); });
+      if (pulseId === l.id) eye.classList.add('is-pop');
+
       const tools = h('div', { class: 'edit-tools' },
-        iconBtn(l.visible ? 'eye' : 'eyeOff', t(l.visible ? 'hide' : 'show'), function () { toggleVisible(l.id); }),
+        eye,
         iconBtn('arrowUp', t('moveUp'), function () { moveLink(l.id, -1); }, { disabled: i === 0 }),
         iconBtn('arrowDown', t('moveDown'), function () { moveLink(l.id, 1); }, { disabled: i === state.links.length - 1 }),
         iconBtn('trash', t('deleteLink'), function () { removeLink(l.id); }, { danger: true })
@@ -918,16 +1106,19 @@
       li.append(h('div', { class: 'edit-row' }, info, tools));
 
       if (editingId === l.id) {
-        li.append(buildLinkForm({
+        const form = buildLinkForm({
           idPrefix: 'edit-' + l.id,
           submitKey: 'btnSave',
           initial: l,
           onSubmit: function (value) { updateLink(l.id, value); },
           onCancel: function () { editingId = null; renderEditList(); }
-        }));
+        });
+        if (formOpenId === l.id) { form.classList.add('is-opening'); formOpenId = null; }
+        li.append(form);
       }
       list.append(li);
     });
+    flipItems(list, '.edit-item', prev);
   }
 
   /* ── profile form ─────────────────────────────────────────── */
@@ -960,6 +1151,8 @@
 
   /* ── editor open / close ──────────────────────────────────── */
   function openEditor() {
+    if (editorOpen) return;
+    editorOpen = true;
     lastFocus = document.activeElement;
     editingId = null;
     fillProfileInputs();
@@ -967,22 +1160,33 @@
     renderAddForm();
     renderEditList();
     updateSyncUi();
-    $('#editor').hidden = false;
+    const ov = $('#editor');
+    ov.hidden = false;
+    ov.classList.remove('is-open');
+    void ov.offsetWidth;
     document.body.classList.add('locked');
     $('#sheet-body').scrollTop = 0;
     requestAnimationFrame(function () {
+      if (!editorOpen) return;
+      ov.classList.add('is-open');
       const sheet = $('#editor-sheet');
       if (sheet) sheet.focus({ preventScroll: true });
     });
   }
 
   function closeEditor() {
-    $('#editor').hidden = true;
+    if (!editorOpen) return;
+    editorOpen = false;
+    const ov = $('#editor');
+    ov.classList.remove('is-open');
     document.body.classList.remove('locked');
     editingId = null;
     if (lastFocus && typeof lastFocus.focus === 'function') {
       try { lastFocus.focus({ preventScroll: true }); } catch (err) {}
     }
+    afterMotion($('#editor-sheet'), 360, function () {
+      if (!editorOpen) ov.hidden = true;
+    });
   }
 
   /* ── focus trap ───────────────────────────────────────────── */
@@ -1013,7 +1217,7 @@
     applyStaticI18n();
     renderAll();
     updateSyncUi();
-    if (!$('#editor').hidden) {
+    if (editorOpen) {
       renderTagList();
       renderAddForm();
       renderEditList();
@@ -1142,7 +1346,7 @@
       if (JSON.stringify(next) !== JSON.stringify(state)) {
         state = next;
         renderAll();
-        if (!$('#editor').hidden) fillProfileInputs();
+        if (editorOpen) fillProfileInputs();
       }
     }
     updateSyncUi();
@@ -1300,17 +1504,20 @@
 
     document.addEventListener('keydown', function (e) {
       const confirmEl = $('#confirm');
-      const editorEl = $('#editor');
       if (e.key === 'Escape') {
-        if (!confirmEl.hidden) { e.preventDefault(); closeConfirm(false); return; }
-        if (!editorEl.hidden) { e.preventDefault(); closeEditor(); return; }
+        if (confirmCtx) { e.preventDefault(); closeConfirm(false); return; }
+        if (editorOpen) { e.preventDefault(); closeEditor(); return; }
         return;
       }
       if (e.key === 'Tab') {
-        if (!confirmEl.hidden) trap(e, $('.dialog', confirmEl));
-        else if (!editorEl.hidden) trap(e, $('#editor-sheet'));
+        if (confirmCtx) trap(e, $('.dialog', confirmEl));
+        else if (editorOpen) trap(e, $('#editor-sheet'));
       }
     });
+
+    bindCardSheen();
+    window.addEventListener('resize', positionLangPill);
+    window.addEventListener('load', primeLangPill);
   }
 
   /* ── boot ─────────────────────────────────────────────────── */
@@ -1336,7 +1543,8 @@
     applyStaticI18n();
     $('#year').textContent = String(Math.max(2027, new Date().getFullYear()));
     bindStaticEvents();
-    renderAll();
+    renderAll({ enter: true });
+    primeLangPill();
     updateSyncUi();
 
     // remoteEndpoint 가 있으면 시트에서 최신 내용을 불러와 교체합니다 (실패하면 data.js 유지)
